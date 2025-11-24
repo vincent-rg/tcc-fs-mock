@@ -1,0 +1,252 @@
+{
+  "cpu": {
+    "count": 8,
+    "possible": "0-7",
+    "present": "0-7",
+    "online": [0, 1, 2, 3, 4, 5, 6, 7],
+    "cpus": [
+      {
+        "id": 0,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "0",
+          "thread_siblings_list": "0,4"
+        }
+      },
+      {
+        "id": 1,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "1",
+          "thread_siblings_list": "1,5"
+        }
+      },
+      {
+        "id": 2,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "2",
+          "thread_siblings_list": "2,6"
+        }
+      },
+      {
+        "id": 3,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "3",
+          "thread_siblings_list": "3,7"
+        }
+      },
+      {
+        "id": 4,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "0",
+          "thread_siblings_list": "0,4"
+        }
+      },
+      {
+        "id": 5,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "1",
+          "thread_siblings_list": "1,5"
+        }
+      },
+      {
+        "id": 6,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "2",
+          "thread_siblings_list": "2,6"
+        }
+      },
+      {
+        "id": 7,
+        "online": true,
+        "cpufreq": {
+          "cpuinfo_min_freq": "400000",
+          "cpuinfo_max_freq": "4500000",
+          "scaling_min_freq": "400000",
+          "scaling_max_freq": "4500000",
+          "scaling_cur_freq": "2400000",
+          "cpuinfo_cur_freq": "2400000",
+          "scaling_governor": "powersave",
+          "scaling_available_governors": "performance powersave",
+          "scaling_available_frequencies": "",
+          "energy_performance_preference": "balance_performance",
+          "energy_performance_available_preferences": "default performance balance_performance balance_power power",
+          "scaling_setspeed": "<unsupported>"
+        },
+        "topology": {
+          "physical_package_id": "0",
+          "core_id": "3",
+          "thread_siblings_list": "3,7"
+        }
+      }
+    ],
+    "cpufreq": {
+      "boost": "1"
+    },
+    "intel_pstate": {
+      "no_turbo": "0",
+      "status": "active"
+    }
+  },
+  "battery": {
+    "BAT0": {
+      "capacity": "85",
+      "status": "Discharging",
+      "charge_full": "5000000",
+      "charge_now": "4250000",
+      "charge_control_end_threshold": "100",
+      "voltage_now": "12000000",
+      "current_now": "1500000",
+      "manufacturer": "TUXEDO",
+      "model_name": "BAT0",
+      "serial_number": "12345",
+      "technology": "Li-ion",
+      "type": "Battery",
+      "present": "1"
+    }
+  },
+  "backlight": {
+    "intel_backlight": {
+      "brightness": "500",
+      "max_brightness": "1000",
+      "actual_brightness": "500"
+    }
+  },
+  "platform_profile": {
+    "path": "/sys/firmware/acpi/platform_profile",
+    "current": "balanced",
+    "choices": "low-power balanced performance"
+  },
+  "dmi": {
+    "product_name": "TUXEDO InfinityBook Pro 14 Gen7",
+    "product_version": "1.0",
+    "board_vendor": "TUXEDO",
+    "board_name": "NS50_70PU",
+    "bios_vendor": "American Megatrends Inc.",
+    "bios_version": "N.1.10TXA05",
+    "bios_date": "08/25/2023",
+    "sys_vendor": "TUXEDO"
+  },
+  "keyboard_backlight": {
+    "tuxedo::kbd_backlight": {
+      "brightness": "128",
+      "max_brightness": "255"
+    }
+  },
+  "proc": {
+    "cpuinfo": "processor\t: 0\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 154\nmodel name\t: 12th Gen Intel(R) Core(TM) i7-1260P\nstepping\t: 3\nmicrocode\t: 0x42c\ncpu MHz\t\t: 2400.000\ncache size\t: 18432 KB\nphysical id\t: 0\nsiblings\t: 8\ncore id\t\t: 0\ncpu cores\t: 4\napicid\t\t: 0\ninitial apicid\t: 0\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 32\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe\nbugs\t\t: spectre_v1 spectre_v2 spec_store_bypass swapgs\nbogomips\t: 4800.00\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 39 bits physical, 48 bits virtual\npower management:\n"
+  },
+  "dev": {
+    "tuxedo_io": true
+  }
+}
