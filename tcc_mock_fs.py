@@ -172,7 +172,7 @@ class MockFilesystem:
             for key, value in self.profile['cpu']['intel_pstate'].items():
                 self._write_file(pstate_path / key, value)
 
-    def _update_cpu_online_files(self):
+    def _update_cpu_online_files(self, reactive_engine=None):
         """Update /sys/devices/system/cpu/online and offline files."""
         cpu_base = self.root / 'sys' / 'devices' / 'system' / 'cpu'
 
@@ -183,8 +183,15 @@ class MockFilesystem:
         online_str = CPUListManager.format_cpu_list(online_cpus)
         offline_str = CPUListManager.format_cpu_list(offline_cpus)
 
-        self._write_file(cpu_base / 'online', online_str)
-        self._write_file(cpu_base / 'offline', offline_str)
+        online_path = cpu_base / 'online'
+        offline_path = cpu_base / 'offline'
+
+        if reactive_engine:
+            reactive_engine.mark_internal_write(online_path)
+            reactive_engine.mark_internal_write(offline_path)
+
+        self._write_file(online_path, online_str)
+        self._write_file(offline_path, offline_str)
 
         self.logger.info(f"Updated CPU lists: online={online_str}, offline={offline_str}")
 
@@ -352,6 +359,7 @@ class ReactiveEngine:
         self.fs = filesystem
         self.logger = logging.getLogger(__name__)
         self._suppress_reactions = False
+        self._internal_write_paths: Set[str] = set()
 
     @contextlib.contextmanager
     def suppress_reactions(self):
@@ -362,6 +370,18 @@ class ReactiveEngine:
             yield
         finally:
             self._suppress_reactions = old_value
+            # Clear internal write paths after a short delay to handle async watchdog events
+            # Keep them for a bit in case events are still being processed
+            import threading
+            def clear_paths():
+                import time
+                time.sleep(0.1)  # 100ms delay
+                self._internal_write_paths.clear()
+            threading.Thread(target=clear_paths, daemon=True).start()
+
+    def mark_internal_write(self, path: Path):
+        """Mark a path as an internal write to suppress reactions."""
+        self._internal_write_paths.add(str(path))
 
     def handle_write(self, file_path: Path, new_value: str):
         """Handle a write to a file and perform reactive behaviors."""
@@ -404,7 +424,7 @@ class ReactiveEngine:
 
         # Update system-wide online/offline files (suppress reactions to internal writes)
         with self.suppress_reactions():
-            self.fs._update_cpu_online_files()
+            self.fs._update_cpu_online_files(reactive_engine=self)
 
         # Handle cpufreq policy directory and symlink
         cpu_path = file_path.parent
@@ -422,11 +442,17 @@ class ReactiveEngine:
                 with self.suppress_reactions():
                     policy_path.mkdir(parents=True, exist_ok=True)
                     for key, value in cpu_data['cpufreq'].items():
-                        self.fs._write_file(policy_path / key, value)
+                        file_path = policy_path / key
+                        self.mark_internal_write(file_path)
+                        self.fs._write_file(file_path, value)
 
                     # Add policy-specific files
-                    self.fs._write_file(policy_path / 'affected_cpus', str(cpu_id))
-                    self.fs._write_file(policy_path / 'related_cpus', str(cpu_id))
+                    affected_path = policy_path / 'affected_cpus'
+                    related_path = policy_path / 'related_cpus'
+                    self.mark_internal_write(affected_path)
+                    self.mark_internal_write(related_path)
+                    self.fs._write_file(affected_path, str(cpu_id))
+                    self.fs._write_file(related_path, str(cpu_id))
 
                     # Create symlink
                     if not cpufreq_symlink.exists():
@@ -445,20 +471,35 @@ class ReactiveEngine:
     def _handle_cpufreq_write(self, file_path: Path, new_value: str):
         """Handle CPU frequency-related writes."""
         filename = file_path.name
-        cpu_path = file_path.parent.parent
 
-        # Extract CPU ID
-        cpu_part = cpu_path.name
-        if cpu_part.startswith('cpu') and cpu_part[3:].isdigit():
-            cpu_id = int(cpu_part[3:])
-        else:
-            # Global cpufreq file (like boost)
+        # Determine if this is a policy directory write or a CPU-specific write
+        # Real kernel structure: /sys/devices/system/cpu/cpufreq/policyN/file
+        # We need to extract the CPU ID from the policyN directory name
+        parent_dir = file_path.parent.name
+
+        cpu_id = None
+        cpufreq_path = None
+
+        if parent_dir.startswith('policy') and parent_dir[6:].isdigit():
+            # This is a policy directory write (e.g., .../cpufreq/policy5/file)
+            cpu_id = int(parent_dir[6:])
+            cpufreq_path = file_path.parent
+        elif parent_dir == 'cpufreq':
+            # This might be a symlink-based write (e.g., .../cpu5/cpufreq/file)
+            # or a global cpufreq file
+            grandparent = file_path.parent.parent.name
+            if grandparent.startswith('cpu') and grandparent[3:].isdigit():
+                cpu_id = int(grandparent[3:])
+                cpufreq_path = file_path.parent
+
+        if cpu_id is None or cpufreq_path is None:
+            # Global cpufreq file (like boost in /sys/devices/system/cpu/cpufreq/boost)
             self.logger.info(f"REACTION: Updated global {filename}")
             return
 
         # Update current frequency based on governor and limits
         if filename in ['scaling_governor', 'scaling_max_freq', 'scaling_min_freq', 'scaling_setspeed']:
-            self._update_cpu_cur_freq(cpu_path / 'cpufreq', cpu_id)
+            self._update_cpu_cur_freq(cpufreq_path, cpu_id)
 
     def _update_cpu_cur_freq(self, cpufreq_path: Path, cpu_id: int):
         """Update scaling_cur_freq and cpuinfo_cur_freq based on governor and limits."""
@@ -490,8 +531,12 @@ class ReactiveEngine:
 
             # Update files (suppress reactions to internal writes)
             with self.suppress_reactions():
-                self.fs._write_file(cpufreq_path / 'scaling_cur_freq', str(new_freq))
-                self.fs._write_file(cpufreq_path / 'cpuinfo_cur_freq', str(new_freq))
+                scaling_cur_path = cpufreq_path / 'scaling_cur_freq'
+                cpuinfo_cur_path = cpufreq_path / 'cpuinfo_cur_freq'
+                self.mark_internal_write(scaling_cur_path)
+                self.mark_internal_write(cpuinfo_cur_path)
+                self.fs._write_file(scaling_cur_path, str(new_freq))
+                self.fs._write_file(cpuinfo_cur_path, str(new_freq))
 
             self.logger.info(f"REACTION: CPU{cpu_id} frequency updated to {new_freq} kHz")
 
@@ -505,6 +550,7 @@ class ReactiveEngine:
 
         # Update actual_brightness to match brightness (suppress reactions)
         with self.suppress_reactions():
+            self.mark_internal_write(actual_brightness_path)
             self.fs._write_file(actual_brightness_path, new_value)
 
         self.logger.info(f"REACTION: Updated actual_brightness to {new_value.strip()}")
@@ -530,7 +576,11 @@ class FileChangeHandler(FileSystemEventHandler):
         if str(file_path) in self._processing:
             return
 
-        # Skip if reactions are suppressed (internal writes)
+        # Skip if this is an internal write (path-based check for async events)
+        if str(file_path) in self.engine._internal_write_paths:
+            return
+
+        # Skip if reactions are currently being suppressed (belt and suspenders)
         if self.engine._suppress_reactions:
             return
 
