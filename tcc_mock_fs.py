@@ -550,18 +550,18 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
 
 
 def setup_logging(log_file: Path):
-    """Setup logging to console and file."""
+    """Setup logging to console and file with timestamps."""
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
 
-    # Console handler
+    # Console handler with timestamps
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
-    console_formatter = logging.Formatter('[%(levelname)s] %(message)s')
+    console_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(message)s')
     console_handler.setFormatter(console_formatter)
     logger.addHandler(console_handler)
 
-    # File handler
+    # File handler with timestamps
     file_handler = logging.FileHandler(log_file)
     file_handler.setLevel(logging.INFO)
     file_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(message)s')
