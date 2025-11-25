@@ -295,10 +295,10 @@ class ReactiveEngine:
 
     def _handle_cpu_online(self, file_path: Path, new_value: str):
         """Handle CPU online/offline write."""
-        # Extract CPU ID from path
+        # Extract CPU ID from path (e.g., cpu2)
         parts = file_path.parts
-        cpu_part = [p for p in parts if p.startswith('cpu')][0]
-        cpu_id = int(cpu_part.replace('cpu', ''))
+        cpu_part = [p for p in parts if p.startswith('cpu') and p[3:].isdigit()][0]
+        cpu_id = int(cpu_part[3:])
 
         is_online = new_value.strip() == '1'
 
