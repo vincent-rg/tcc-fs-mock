@@ -588,6 +588,11 @@ def main():
         default=Path('mock-fs.log'),
         help='Log file path (default: mock-fs.log)'
     )
+    parser.add_argument(
+        '--oneshot',
+        action='store_true',
+        help='Create filesystem and exit without watching for changes'
+    )
 
     args = parser.parse_args()
 
@@ -615,6 +620,16 @@ def main():
         mock_fs = MockFilesystem(args.root, profile)
         mock_fs.create_filesystem()
 
+        logger.info(f"To use with TCC, set environment variables:")
+        logger.info(f"  export TCC_SYS_BASE={args.root}/sys")
+        logger.info(f"  export TCC_PROC_BASE={args.root}/proc")
+        logger.info(f"  export TCC_DEV_BASE={args.root}/dev")
+
+        # Exit early if oneshot mode
+        if args.oneshot:
+            logger.info("Oneshot mode: filesystem created, exiting")
+            return 0
+
         # Setup reactive engine
         reactive_engine = ReactiveEngine(mock_fs)
 
@@ -625,10 +640,6 @@ def main():
         observer.start()
 
         logger.info("Mock filesystem ready. Watching for file changes...")
-        logger.info(f"To use with TCC, set environment variables:")
-        logger.info(f"  export TCC_SYS_BASE={args.root}/sys")
-        logger.info(f"  export TCC_PROC_BASE={args.root}/proc")
-        logger.info(f"  export TCC_DEV_BASE={args.root}/dev")
         logger.info("Press Ctrl+C to stop")
 
         # Keep running
