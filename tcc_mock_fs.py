@@ -241,7 +241,67 @@ class MockFilesystem:
         proc_path = self.root / 'proc'
 
         for key, value in self.profile['proc'].items():
-            self._write_file(proc_path / key, value)
+            if key == 'cpuinfo' and isinstance(value, dict):
+                # Format JSON cpuinfo to text format
+                cpuinfo_text = self._format_cpuinfo(value)
+                self._write_file(proc_path / key, cpuinfo_text)
+            else:
+                self._write_file(proc_path / key, value)
+
+    def _format_cpuinfo(self, cpuinfo_data: Dict[str, Any]) -> str:
+        """Format cpuinfo JSON data to /proc/cpuinfo text format."""
+        # Map JSON keys to /proc/cpuinfo keys (handling underscores vs spaces)
+        key_mapping = {
+            'cpu_family': 'cpu family',
+            'cpu_mhz': 'cpu MHz',
+            'cache_size': 'cache size',
+            'physical_id': 'physical id',
+            'core_id': 'core id',
+            'cpu_cores': 'cpu cores',
+            'initial_apicid': 'initial apicid',
+            'fpu_exception': 'fpu_exception',
+            'cpuid_level': 'cpuid level',
+            'clflush_size': 'clflush size',
+            'cache_alignment': 'cache_alignment',
+            'address_sizes': 'address sizes',
+            'power_management': 'power management'
+        }
+
+        # Generate one entry per CPU
+        cpu_count = self.profile['cpu']['count']
+        entries = []
+
+        for cpu_id in range(cpu_count):
+            entry_lines = []
+            entry_lines.append(f"processor\t: {cpu_id}")
+
+            for json_key, json_value in cpuinfo_data.items():
+                if json_key in ['siblings', 'cpu_cores', 'physical_id']:
+                    # These might need per-CPU values, but for now use template value
+                    pass
+
+                # Map key to /proc/cpuinfo format
+                proc_key = key_mapping.get(json_key, json_key.replace('_', ' '))
+
+                # Determine tab alignment (fields with short names get double tab)
+                if len(proc_key) < 8:
+                    tabs = '\t\t'
+                else:
+                    tabs = '\t'
+
+                entry_lines.append(f"{proc_key}{tabs}: {json_value}")
+
+            # Add per-CPU values
+            cpu_data = self.profile['cpu']['cpus'][cpu_id] if cpu_id < len(self.profile['cpu']['cpus']) else {}
+            if 'topology' in cpu_data:
+                core_id = cpu_data['topology'].get('core_id', cpu_id)
+                entry_lines.insert(1 + len(cpuinfo_data) - 2, f"core id\t\t: {core_id}")
+                entry_lines.insert(1 + len(cpuinfo_data) - 1, f"apicid\t\t: {cpu_id}")
+                entry_lines.insert(1 + len(cpuinfo_data), f"initial apicid\t: {cpu_id}")
+
+            entries.append('\n'.join(entry_lines))
+
+        return '\n\n'.join(entries) + '\n'
 
     def _create_dev_files(self):
         """Create /dev files."""

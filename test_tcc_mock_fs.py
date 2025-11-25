@@ -263,6 +263,56 @@ class TestMockFilesystem:
         assert (bl_path / 'max_brightness').exists()
         assert (bl_path / 'actual_brightness').exists()
 
+    def test_cpuinfo_json_formatting(self, tmp_path):
+        """Test that JSON cpuinfo is formatted correctly to text format."""
+        profile = {
+            "cpu": {
+                "count": 2,
+                "possible": "0-1",
+                "present": "0-1",
+                "online": [0, 1],
+                "cpus": [
+                    {
+                        "id": 0,
+                        "online": True,
+                        "cpufreq": {"scaling_governor": "powersave"},
+                        "topology": {"core_id": "0"}
+                    },
+                    {
+                        "id": 1,
+                        "online": True,
+                        "cpufreq": {"scaling_governor": "powersave"},
+                        "topology": {"core_id": "1"}
+                    }
+                ]
+            },
+            "proc": {
+                "cpuinfo": {
+                    "vendor_id": "GenuineIntel",
+                    "model_name": "Test CPU",
+                    "cpu_mhz": "2000.000"
+                }
+            }
+        }
+
+        mock_fs = MockFilesystem(tmp_path, profile)
+        mock_fs.create_filesystem()
+
+        cpuinfo_path = tmp_path / 'proc' / 'cpuinfo'
+        assert cpuinfo_path.exists()
+
+        cpuinfo_text = cpuinfo_path.read_text()
+
+        # Should have 2 processor entries
+        assert cpuinfo_text.count('processor\t: ') == 2
+        assert 'processor\t: 0' in cpuinfo_text
+        assert 'processor\t: 1' in cpuinfo_text
+
+        # Should have formatted fields
+        assert 'vendor id\t: GenuineIntel' in cpuinfo_text
+        assert 'model name\t: Test CPU' in cpuinfo_text
+        assert 'cpu MHz\t\t: 2000.000' in cpuinfo_text
+
 
 class TestReactiveBehaviors:
     """Test reactive behaviors when files are written."""

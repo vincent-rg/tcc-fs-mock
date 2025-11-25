@@ -244,7 +244,30 @@
     }
   },
   "proc": {
-    "cpuinfo": "processor\t: 0\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 154\nmodel name\t: 12th Gen Intel(R) Core(TM) i7-1260P\nstepping\t: 3\nmicrocode\t: 0x42c\ncpu MHz\t\t: 2400.000\ncache size\t: 18432 KB\nphysical id\t: 0\nsiblings\t: 8\ncore id\t\t: 0\ncpu cores\t: 4\napicid\t\t: 0\ninitial apicid\t: 0\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 32\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe\nbugs\t\t: spectre_v1 spectre_v2 spec_store_bypass swapgs\nbogomips\t: 4800.00\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 39 bits physical, 48 bits virtual\npower management:\n"
+    "cpuinfo": {
+      "vendor_id": "GenuineIntel",
+      "cpu_family": 6,
+      "model": 154,
+      "model_name": "12th Gen Intel(R) Core(TM) i7-1260P",
+      "stepping": 3,
+      "microcode": "0x42c",
+      "cpu_mhz": "2400.000",
+      "cache_size": "18432 KB",
+      "physical_id": 0,
+      "siblings": 8,
+      "cpu_cores": 4,
+      "fpu": "yes",
+      "fpu_exception": "yes",
+      "cpuid_level": 32,
+      "wp": "yes",
+      "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize pconfig arch_lbr ibt flush_l1d arch_capabilities",
+      "bugs": "spectre_v1 spectre_v2 spec_store_bypass swapgs eibrs_pbrsb gds bhi",
+      "bogomips": "4800.00",
+      "clflush_size": 64,
+      "cache_alignment": 64,
+      "address_sizes": "39 bits physical, 48 bits virtual",
+      "power_management": ""
+    }
   },
   "dev": {
     "tuxedo_io": true
