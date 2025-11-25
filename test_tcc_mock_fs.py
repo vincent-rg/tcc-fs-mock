@@ -342,6 +342,26 @@ class TestMockFilesystem:
         assert 'model name\t: Test CPU' in cpuinfo_text
         assert 'cpu MHz\t\t: 2000.000' in cpuinfo_text
 
+    def test_files_end_with_newline(self, mock_fs):
+        """Test that all files end with a newline character."""
+        mock_fs.create_filesystem()
+
+        # Check various file types (only those guaranteed to exist in simple_profile)
+        files_to_check = [
+            mock_fs.root / 'sys' / 'devices' / 'system' / 'cpu' / 'online',
+            mock_fs.root / 'sys' / 'devices' / 'system' / 'cpu' / 'offline',
+            mock_fs.root / 'sys' / 'devices' / 'system' / 'cpu' / 'cpufreq' / 'policy0' / 'scaling_governor',
+            mock_fs.root / 'sys' / 'class' / 'backlight' / 'intel_backlight' / 'brightness',
+            mock_fs.root / 'sys' / 'class' / 'power_supply' / 'BAT0' / 'capacity',
+        ]
+
+        for file_path in files_to_check:
+            assert file_path.exists(), f"File {file_path} should exist"
+            content = file_path.read_text()
+            assert content.endswith('\n'), f"File {file_path} should end with newline"
+            # Also ensure no double newlines at the end
+            assert not content.endswith('\n\n'), f"File {file_path} should not have double newline at end"
+
 
 class TestReactiveBehaviors:
     """Test reactive behaviors when files are written."""

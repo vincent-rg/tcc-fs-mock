@@ -330,10 +330,13 @@ class MockFilesystem:
                 self._write_file(dev_path / key, '')
 
     def _write_file(self, path: Path, content: str):
-        """Write content to a file."""
+        """Write content to a file, ensuring it ends with a newline."""
         path.parent.mkdir(parents=True, exist_ok=True)
+        content_str = str(content)
+        if not content_str.endswith('\n'):
+            content_str += '\n'
         with open(path, 'w') as f:
-            f.write(str(content))
+            f.write(content_str)
 
     def _read_file(self, path: Path) -> str:
         """Read content from a file."""
