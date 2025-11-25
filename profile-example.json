@@ -238,9 +238,9 @@
     "sys_vendor": "TUXEDO"
   },
   "keyboard_backlight": {
-    "tuxedo::kbd_backlight": {
-      "brightness": "128",
-      "max_brightness": "255"
+    "white::kbd_backlight": {
+      "brightness": "1",
+      "max_brightness": "2"
     }
   },
   "proc": {
