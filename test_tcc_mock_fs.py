@@ -557,6 +557,50 @@ class TestReactiveBehaviors:
         assert sorted(online_cpus) == [0, 2]
         assert sorted(offline_cpus) == [1, 3]
 
+    def test_internal_writes_dont_trigger_reactions(self, mock_fs_with_engine):
+        """Test that internal writes during reactions don't trigger additional reactions."""
+        mock_fs, engine = mock_fs_with_engine
+
+        # Track handle_write calls
+        original_handle_write = engine.handle_write
+        handle_write_count = {'count': 0}
+
+        def counting_handle_write(file_path, new_value):
+            handle_write_count['count'] += 1
+            return original_handle_write(file_path, new_value)
+
+        engine.handle_write = counting_handle_write
+
+        # Take CPU 2 offline - this will trigger internal writes to:
+        # - online/offline files
+        # - removal of cpufreq files
+        cpu2_online = mock_fs.root / 'sys' / 'devices' / 'system' / 'cpu' / 'cpu2' / 'online'
+        engine.handle_write(cpu2_online, '0')
+
+        # Should only be called once (the explicit call above)
+        # Internal writes should not trigger additional handle_write calls
+        assert handle_write_count['count'] == 1
+
+    def test_suppress_reactions_context_manager(self, mock_fs_with_engine):
+        """Test that suppress_reactions context manager works correctly."""
+        mock_fs, engine = mock_fs_with_engine
+
+        # Initially not suppressed
+        assert engine._suppress_reactions is False
+
+        # Inside context, should be suppressed
+        with engine.suppress_reactions():
+            assert engine._suppress_reactions is True
+
+            # Nested context should also work
+            with engine.suppress_reactions():
+                assert engine._suppress_reactions is True
+
+            assert engine._suppress_reactions is True
+
+        # After context, should be restored
+        assert engine._suppress_reactions is False
+
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
