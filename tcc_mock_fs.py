@@ -600,6 +600,16 @@ def main():
         logger.info(f"Loading profile from {args.profile}")
         profile = load_profile(args.profile)
 
+        # Check if root directory exists and is not empty
+        if args.root.exists():
+            if any(args.root.iterdir()):
+                logger.error(f"Root directory {args.root} already exists and is not empty!")
+                logger.error("Please remove it first or choose a different location.")
+                logger.error(f"To clean up: rm -rf {args.root}")
+                return 1
+            else:
+                logger.info(f"Root directory {args.root} exists but is empty, proceeding...")
+
         # Create mock filesystem
         logger.info(f"Creating mock filesystem at {args.root}")
         mock_fs = MockFilesystem(args.root, profile)
