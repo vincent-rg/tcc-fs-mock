@@ -53,19 +53,23 @@ pip install -r requirements.txt
 ## Usage
 
 ```
-./tcc_mock_fs.py --profile <path> --root <path> [--log <path>]
+./tcc_mock_fs.py --profile <path> --root <path> [--log <path>] [--oneshot]
 
 Arguments:
   --profile PATH    Path to profile JSON file (required)
   --root PATH       Root directory for mock filesystem (required)
   --log PATH        Log file path (default: mock-fs.log)
+  --oneshot         Create filesystem and exit without watching for changes
 ```
 
 ### Example
 
 ```bash
-# Create mock filesystem
+# Create mock filesystem and watch for changes (default mode)
 ./tcc_mock_fs.py --profile profile-example.json --root /tmp/tcc-mock --log tcc-mock.log
+
+# Or create filesystem and exit immediately (oneshot mode)
+./tcc_mock_fs.py --profile profile-example.json --root /tmp/tcc-mock --oneshot
 
 # In another terminal, test with TCC
 export TCC_SYS_BASE=/tmp/tcc-mock/sys
