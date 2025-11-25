@@ -263,6 +263,35 @@ class TestMockFilesystem:
         assert (bl_path / 'max_brightness').exists()
         assert (bl_path / 'actual_brightness').exists()
 
+    def test_cpufreq_policy_structure(self, mock_fs):
+        """Test that cpufreq uses policy directories with symlinks."""
+        mock_fs.create_filesystem()
+
+        cpu_base = mock_fs.root / 'sys' / 'devices' / 'system' / 'cpu'
+        cpufreq_base = cpu_base / 'cpufreq'
+
+        # Should have policy directories
+        assert (cpufreq_base / 'policy0').exists()
+        assert (cpufreq_base / 'policy1').exists()
+
+        # Policy directories should have cpufreq files
+        policy0 = cpufreq_base / 'policy0'
+        assert (policy0 / 'scaling_governor').exists()
+        assert (policy0 / 'affected_cpus').exists()
+        assert (policy0 / 'related_cpus').exists()
+
+        # CPU directories should have symlinks to policy directories
+        cpu0_cpufreq = cpu_base / 'cpu0' / 'cpufreq'
+        assert cpu0_cpufreq.is_symlink()
+        assert cpu0_cpufreq.readlink() == Path('../cpufreq/policy0')
+
+        cpu1_cpufreq = cpu_base / 'cpu1' / 'cpufreq'
+        assert cpu1_cpufreq.is_symlink()
+        assert cpu1_cpufreq.readlink() == Path('../cpufreq/policy1')
+
+        # Files should be accessible through symlinks
+        assert (cpu0_cpufreq / 'scaling_governor').exists()
+
     def test_cpuinfo_json_formatting(self, tmp_path):
         """Test that JSON cpuinfo is formatted correctly to text format."""
         profile = {

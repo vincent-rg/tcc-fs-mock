@@ -190,9 +190,6 @@
         }
       }
     ],
-    "cpufreq": {
-      "boost": "1"
-    },
     "intel_pstate": {
       "no_turbo": "0",
       "status": "active"

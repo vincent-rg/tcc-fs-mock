@@ -114,7 +114,27 @@ class MockFilesystem:
         self._write_file(cpu_base / 'present', self.profile['cpu']['present'])
         self._update_cpu_online_files()
 
-        # Per-CPU files
+        # Create policy directories first (real kernel structure)
+        cpufreq_base = cpu_base / 'cpufreq'
+        cpufreq_base.mkdir(parents=True, exist_ok=True)
+
+        for cpu in self.profile['cpu']['cpus']:
+            cpu_id = cpu['id']
+
+            # Create policyN directory with actual cpufreq files
+            if cpu['online'] and 'cpufreq' in cpu:
+                policy_path = cpufreq_base / f"policy{cpu_id}"
+                policy_path.mkdir(parents=True, exist_ok=True)
+
+                # Create cpufreq files in policy directory
+                for key, value in cpu['cpufreq'].items():
+                    self._write_file(policy_path / key, value)
+
+                # Add policy-specific files
+                self._write_file(policy_path / 'affected_cpus', str(cpu_id))
+                self._write_file(policy_path / 'related_cpus', str(cpu_id))
+
+        # Now create per-CPU directories
         for cpu in self.profile['cpu']['cpus']:
             cpu_id = cpu['id']
             cpu_path = cpu_base / f"cpu{cpu_id}"
@@ -124,9 +144,18 @@ class MockFilesystem:
             if cpu_id > 0:
                 self._write_file(cpu_path / 'online', '1' if cpu['online'] else '0')
 
-            # CPU frequency files (only if CPU is online)
-            if cpu['online']:
-                self._create_cpu_cpufreq_files(cpu_path, cpu['cpufreq'])
+            # Create symlink to policy directory (real kernel structure)
+            if cpu['online'] and 'cpufreq' in cpu:
+                cpufreq_symlink = cpu_path / 'cpufreq'
+                # Remove if exists (might be directory from old mock)
+                if cpufreq_symlink.exists() or cpufreq_symlink.is_symlink():
+                    if cpufreq_symlink.is_dir() and not cpufreq_symlink.is_symlink():
+                        import shutil
+                        shutil.rmtree(cpufreq_symlink)
+                    else:
+                        cpufreq_symlink.unlink()
+                # Create symlink to ../cpufreq/policyN
+                cpufreq_symlink.symlink_to(f"../cpufreq/policy{cpu_id}")
 
             # Topology files (always present)
             if 'topology' in cpu:
@@ -135,27 +164,12 @@ class MockFilesystem:
                 for key, value in cpu['topology'].items():
                     self._write_file(topo_path / key, value)
 
-        # Global cpufreq files
-        if 'cpufreq' in self.profile['cpu']:
-            cpufreq_path = cpu_base / 'cpufreq'
-            cpufreq_path.mkdir(parents=True, exist_ok=True)
-            for key, value in self.profile['cpu']['cpufreq'].items():
-                self._write_file(cpufreq_path / key, value)
-
         # Intel pstate files
         if 'intel_pstate' in self.profile['cpu']:
             pstate_path = cpu_base / 'intel_pstate'
             pstate_path.mkdir(parents=True, exist_ok=True)
             for key, value in self.profile['cpu']['intel_pstate'].items():
                 self._write_file(pstate_path / key, value)
-
-    def _create_cpu_cpufreq_files(self, cpu_path: Path, cpufreq: Dict[str, str]):
-        """Create cpufreq files for a CPU."""
-        cpufreq_path = cpu_path / 'cpufreq'
-        cpufreq_path.mkdir(parents=True, exist_ok=True)
-
-        for key, value in cpufreq.items():
-            self._write_file(cpufreq_path / key, value)
 
     def _update_cpu_online_files(self):
         """Update /sys/devices/system/cpu/online and offline files."""
@@ -376,22 +390,40 @@ class ReactiveEngine:
         # Update system-wide online/offline files
         self.fs._update_cpu_online_files()
 
-        # Handle cpufreq directory
+        # Handle cpufreq policy directory and symlink
         cpu_path = file_path.parent
-        cpufreq_path = cpu_path / 'cpufreq'
+        cpufreq_symlink = cpu_path / 'cpufreq'
+        cpu_base = self.fs.root / 'sys' / 'devices' / 'system' / 'cpu'
+        policy_path = cpu_base / 'cpufreq' / f"policy{cpu_id}"
 
         if is_online:
-            # Restore cpufreq directory if it doesn't exist
-            if not cpufreq_path.exists():
-                self.logger.info(f"REACTION: Restoring {cpufreq_path.relative_to(self.fs.root)}")
+            # Restore policy directory and symlink if they don't exist
+            if not policy_path.exists():
+                self.logger.info(f"REACTION: Restoring {policy_path.relative_to(self.fs.root)}")
                 cpu_data = self.fs.state['cpu_data'][cpu_id]
-                self.fs._create_cpu_cpufreq_files(cpu_path, cpu_data['cpufreq'])
+
+                # Create policy directory with cpufreq files
+                policy_path.mkdir(parents=True, exist_ok=True)
+                for key, value in cpu_data['cpufreq'].items():
+                    self.fs._write_file(policy_path / key, value)
+
+                # Add policy-specific files
+                self.fs._write_file(policy_path / 'affected_cpus', str(cpu_id))
+                self.fs._write_file(policy_path / 'related_cpus', str(cpu_id))
+
+                # Create symlink
+                if not cpufreq_symlink.exists():
+                    cpufreq_symlink.symlink_to(f"../cpufreq/policy{cpu_id}")
         else:
-            # Remove cpufreq directory
-            if cpufreq_path.exists():
-                self.logger.info(f"REACTION: Removing {cpufreq_path.relative_to(self.fs.root)}")
+            # Remove policy directory and symlink
+            if cpufreq_symlink.exists() or cpufreq_symlink.is_symlink():
+                self.logger.info(f"REACTION: Removing {cpufreq_symlink.relative_to(self.fs.root)}")
+                cpufreq_symlink.unlink()
+
+            if policy_path.exists():
+                self.logger.info(f"REACTION: Removing {policy_path.relative_to(self.fs.root)}")
                 import shutil
-                shutil.rmtree(cpufreq_path)
+                shutil.rmtree(policy_path)
 
     def _handle_cpufreq_write(self, file_path: Path, new_value: str):
         """Handle CPU frequency-related writes."""
