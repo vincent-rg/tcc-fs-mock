@@ -8,6 +8,7 @@ behavior for reactive files.
 """
 
 import argparse
+import contextlib
 import json
 import logging
 import os
@@ -350,6 +351,17 @@ class ReactiveEngine:
     def __init__(self, filesystem: MockFilesystem):
         self.fs = filesystem
         self.logger = logging.getLogger(__name__)
+        self._suppress_reactions = False
+
+    @contextlib.contextmanager
+    def suppress_reactions(self):
+        """Context manager to temporarily suppress reactions during internal writes."""
+        old_value = self._suppress_reactions
+        self._suppress_reactions = True
+        try:
+            yield
+        finally:
+            self._suppress_reactions = old_value
 
     def handle_write(self, file_path: Path, new_value: str):
         """Handle a write to a file and perform reactive behaviors."""
@@ -390,8 +402,9 @@ class ReactiveEngine:
             if cpu_id in self.fs.state['cpu_online']:
                 self.fs.state['cpu_online'].remove(cpu_id)
 
-        # Update system-wide online/offline files
-        self.fs._update_cpu_online_files()
+        # Update system-wide online/offline files (suppress reactions to internal writes)
+        with self.suppress_reactions():
+            self.fs._update_cpu_online_files()
 
         # Handle cpufreq policy directory and symlink
         cpu_path = file_path.parent
@@ -405,18 +418,19 @@ class ReactiveEngine:
                 self.logger.info(f"REACTION: Restoring {policy_path.relative_to(self.fs.root)}")
                 cpu_data = self.fs.state['cpu_data'][cpu_id]
 
-                # Create policy directory with cpufreq files
-                policy_path.mkdir(parents=True, exist_ok=True)
-                for key, value in cpu_data['cpufreq'].items():
-                    self.fs._write_file(policy_path / key, value)
+                # Create policy directory with cpufreq files (suppress reactions)
+                with self.suppress_reactions():
+                    policy_path.mkdir(parents=True, exist_ok=True)
+                    for key, value in cpu_data['cpufreq'].items():
+                        self.fs._write_file(policy_path / key, value)
 
-                # Add policy-specific files
-                self.fs._write_file(policy_path / 'affected_cpus', str(cpu_id))
-                self.fs._write_file(policy_path / 'related_cpus', str(cpu_id))
+                    # Add policy-specific files
+                    self.fs._write_file(policy_path / 'affected_cpus', str(cpu_id))
+                    self.fs._write_file(policy_path / 'related_cpus', str(cpu_id))
 
-                # Create symlink
-                if not cpufreq_symlink.exists():
-                    cpufreq_symlink.symlink_to(f"../cpufreq/policy{cpu_id}")
+                    # Create symlink
+                    if not cpufreq_symlink.exists():
+                        cpufreq_symlink.symlink_to(f"../cpufreq/policy{cpu_id}")
         else:
             # Remove policy directory and symlink
             if cpufreq_symlink.exists() or cpufreq_symlink.is_symlink():
@@ -474,9 +488,10 @@ class ReactiveEngine:
             # Clamp to limits
             new_freq = max(min_freq, min(max_freq, new_freq))
 
-            # Update files
-            self.fs._write_file(cpufreq_path / 'scaling_cur_freq', str(new_freq))
-            self.fs._write_file(cpufreq_path / 'cpuinfo_cur_freq', str(new_freq))
+            # Update files (suppress reactions to internal writes)
+            with self.suppress_reactions():
+                self.fs._write_file(cpufreq_path / 'scaling_cur_freq', str(new_freq))
+                self.fs._write_file(cpufreq_path / 'cpuinfo_cur_freq', str(new_freq))
 
             self.logger.info(f"REACTION: CPU{cpu_id} frequency updated to {new_freq} kHz")
 
@@ -488,8 +503,9 @@ class ReactiveEngine:
         backlight_path = file_path.parent
         actual_brightness_path = backlight_path / 'actual_brightness'
 
-        # Update actual_brightness to match brightness
-        self.fs._write_file(actual_brightness_path, new_value)
+        # Update actual_brightness to match brightness (suppress reactions)
+        with self.suppress_reactions():
+            self.fs._write_file(actual_brightness_path, new_value)
 
         self.logger.info(f"REACTION: Updated actual_brightness to {new_value.strip()}")
 
@@ -512,6 +528,10 @@ class FileChangeHandler(FileSystemEventHandler):
 
         # Avoid processing our own writes
         if str(file_path) in self._processing:
+            return
+
+        # Skip if reactions are suppressed (internal writes)
+        if self.engine._suppress_reactions:
             return
 
         # Only process files under mock root
