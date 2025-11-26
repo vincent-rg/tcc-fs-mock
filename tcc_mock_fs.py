@@ -100,6 +100,7 @@ class MockFilesystem:
         self._create_platform_profile_files()
         self._create_dmi_files()
         self._create_keyboard_backlight_files()
+        self._create_pci_device_files()
         self._create_proc_files()
         self._create_dev_files()
 
@@ -254,6 +255,65 @@ class MockFilesystem:
 
             for key, value in led_data.items():
                 self._write_file(led_path / key, value)
+
+    def _create_pci_device_files(self):
+        """Create PCI device files."""
+        if 'pci_devices' not in self.profile:
+            return
+
+        pci_base = self.root / 'sys' / 'bus' / 'pci' / 'devices'
+        pci_base.mkdir(parents=True, exist_ok=True)
+
+        for device in self.profile['pci_devices']:
+            device_addr = device['address']
+            device_path = pci_base / device_addr
+            device_path.mkdir(parents=True, exist_ok=True)
+
+            # Create vendor file
+            vendor_id = device.get('vendor_id', '0x0000')
+            self._write_file(device_path / 'vendor', vendor_id)
+
+            # Create uevent file
+            vendor_hex = vendor_id.replace('0x', '').upper()
+            device_hex = device.get('device_id', '0000').upper()
+            pci_id = f"{vendor_hex}:{device_hex}"
+
+            uevent_lines = []
+            if 'driver' in device:
+                uevent_lines.append(f"DRIVER={device['driver']}")
+            if 'pci_class' in device:
+                uevent_lines.append(f"PCI_CLASS={device['pci_class']}")
+            uevent_lines.append(f"PCI_ID={pci_id}")
+            if 'subsys_id' in device:
+                uevent_lines.append(f"PCI_SUBSYS_ID={device['subsys_id']}")
+            uevent_lines.append(f"PCI_SLOT_NAME={device_addr}")
+
+            # Build MODALIAS
+            vendor_padded = vendor_hex.zfill(8)
+            device_padded = device_hex.zfill(8)
+            pci_class = device.get('pci_class', '000000')
+            subsys_parts = device.get('subsys_id', '0000:0000').split(':')
+            subsys_vendor = subsys_parts[0].zfill(8) if len(subsys_parts) > 0 else '00000000'
+            subsys_device = subsys_parts[1].zfill(8) if len(subsys_parts) > 1 else '00000000'
+
+            modalias = f"pci:v{vendor_padded}d{device_padded}sv{subsys_vendor}sd{subsys_device}bc{pci_class[:2]}sc{pci_class[2:4]}i{pci_class[4:] if len(pci_class) > 4 else '00'}"
+            uevent_lines.append(f"MODALIAS={modalias}")
+
+            self._write_file(device_path / 'uevent', '\n'.join(uevent_lines))
+
+            # Create DRM subdirectory for GPUs
+            if 'drm_cards' in device and device['drm_cards']:
+                drm_path = device_path / 'drm'
+                drm_path.mkdir(parents=True, exist_ok=True)
+
+                for card_name in device['drm_cards']:
+                    card_path = drm_path / card_name
+                    card_path.mkdir(parents=True, exist_ok=True)
+
+                    # Create device symlink pointing back to PCI device
+                    device_symlink = card_path / 'device'
+                    if not device_symlink.exists():
+                        device_symlink.symlink_to(f"../../../{device_addr}")
 
     def _create_proc_files(self):
         """Create /proc files."""

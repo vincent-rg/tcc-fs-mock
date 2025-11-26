@@ -149,6 +149,38 @@ The profile JSON defines your mock hardware. Key sections:
 }
 ```
 
+### PCI Devices Configuration
+
+```json
+{
+  "pci_devices": [
+    {
+      "address": "0000:00:02.0",
+      "vendor_id": "0x8086",
+      "device_id": "A7A0",
+      "driver": "i915",
+      "pci_class": "30000",
+      "subsys_id": "1D05:124E",
+      "drm_cards": ["card1"]
+    }
+  ]
+}
+```
+
+**Fields:**
+- `address` - PCI device address (required)
+- `vendor_id` - PCI vendor ID in 0x format (required)
+- `device_id` - PCI device ID in hex (required)
+- `driver` - Kernel driver name (optional)
+- `pci_class` - PCI device class (optional)
+- `subsys_id` - PCI subsystem ID in VENDOR:DEVICE format (optional)
+- `drm_cards` - List of DRM card names for GPUs (optional)
+
+**Common vendor IDs:**
+- Intel: `0x8086`
+- AMD: `0x1002`
+- NVIDIA: `0x10de`
+
 ### Other Sections
 
 - `backlight` - Display backlight configuration

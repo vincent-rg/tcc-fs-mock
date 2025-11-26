@@ -266,6 +266,17 @@
       "power_management": ""
     }
   },
+  "pci_devices": [
+    {
+      "address": "0000:00:02.0",
+      "vendor_id": "0x8086",
+      "device_id": "A7A0",
+      "driver": "i915",
+      "pci_class": "30000",
+      "subsys_id": "1D05:124E",
+      "drm_cards": ["card1"]
+    }
+  ],
   "dev": {
     "tuxedo_io": true
   }

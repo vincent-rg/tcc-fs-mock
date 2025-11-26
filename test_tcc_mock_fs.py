@@ -362,6 +362,67 @@ class TestMockFilesystem:
             # Also ensure no double newlines at the end
             assert not content.endswith('\n\n'), f"File {file_path} should not have double newline at end"
 
+    def test_pci_device_structure(self, tmp_path):
+        """Test that PCI device files are created correctly."""
+        profile = {
+            "cpu": {
+                "count": 1,
+                "possible": "0",
+                "present": "0",
+                "online": [0],
+                "cpus": [{
+                    "id": 0,
+                    "online": True,
+                    "cpufreq": {"scaling_governor": "powersave"}
+                }]
+            },
+            "pci_devices": [
+                {
+                    "address": "0000:00:02.0",
+                    "vendor_id": "0x8086",
+                    "device_id": "A7A0",
+                    "driver": "i915",
+                    "pci_class": "30000",
+                    "subsys_id": "1D05:124E",
+                    "drm_cards": ["card1"]
+                }
+            ]
+        }
+
+        mock_fs = MockFilesystem(tmp_path, profile)
+        mock_fs.create_filesystem()
+
+        pci_base = tmp_path / 'sys' / 'bus' / 'pci' / 'devices'
+        device_path = pci_base / '0000:00:02.0'
+
+        # Check device directory exists
+        assert device_path.exists()
+
+        # Check vendor file
+        vendor_file = device_path / 'vendor'
+        assert vendor_file.exists()
+        assert vendor_file.read_text().strip() == '0x8086'
+
+        # Check uevent file
+        uevent_file = device_path / 'uevent'
+        assert uevent_file.exists()
+        uevent_content = uevent_file.read_text()
+        assert 'DRIVER=i915' in uevent_content
+        assert 'PCI_ID=8086:A7A0' in uevent_content
+        assert 'PCI_SLOT_NAME=0000:00:02.0' in uevent_content
+
+        # Check DRM structure
+        drm_path = device_path / 'drm' / 'card1'
+        assert drm_path.exists()
+
+        # Check device symlink
+        device_symlink = drm_path / 'device'
+        assert device_symlink.is_symlink()
+        assert device_symlink.readlink() == Path('../../../0000:00:02.0')
+
+        # Verify symlink works (following it should lead back to device directory)
+        assert (drm_path / 'device' / 'uevent').exists()
+
 
 class TestReactiveBehaviors:
     """Test reactive behaviors when files are written."""
