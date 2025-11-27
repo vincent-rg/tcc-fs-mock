@@ -18,7 +18,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -42,7 +41,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -66,7 +64,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -90,7 +87,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -114,7 +110,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -138,7 +133,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -162,7 +156,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
@@ -186,7 +179,6 @@
           "scaling_governor": "powersave",
           "scaling_driver": "intel_pstate",
           "scaling_available_governors": "performance powersave",
-          "scaling_available_frequencies": "",
           "energy_performance_preference": "balance_performance",
           "energy_performance_available_preferences": "default performance balance_performance balance_power power",
           "scaling_setspeed": "<unsupported>"
