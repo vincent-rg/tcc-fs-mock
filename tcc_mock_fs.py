@@ -249,12 +249,21 @@ class MockFilesystem:
         if 'keyboard_backlight' not in self.profile:
             return
 
-        for led_name, led_data in self.profile['keyboard_backlight'].items():
-            led_path = self.root / 'sys' / 'class' / 'leds' / led_name
-            led_path.mkdir(parents=True, exist_ok=True)
+        kb_config = self.profile['keyboard_backlight']
+        platform_path = kb_config.get('platform_path', 'tuxedo_keyboard')
 
-            for key, value in led_data.items():
-                self._write_file(led_path / key, value)
+        # Create platform device path
+        platform_base = self.root / 'sys' / 'devices' / 'platform' / platform_path / 'leds'
+        platform_base.mkdir(parents=True, exist_ok=True)
+
+        # Create LED files
+        if 'leds' in kb_config:
+            for led_name, led_data in kb_config['leds'].items():
+                led_path = platform_base / led_name
+                led_path.mkdir(parents=True, exist_ok=True)
+
+                for key, value in led_data.items():
+                    self._write_file(led_path / key, value)
 
     def _create_pci_device_files(self):
         """Create PCI device files."""

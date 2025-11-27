@@ -243,9 +243,12 @@
     "sys_vendor": "TUXEDO"
   },
   "keyboard_backlight": {
-    "white::kbd_backlight": {
-      "brightness": "1",
-      "max_brightness": "2"
+    "platform_path": "tuxedo_keyboard",
+    "leds": {
+      "white:kbd_backlight": {
+        "brightness": "1",
+        "max_brightness": "2"
+      }
     }
   },
   "proc": {
